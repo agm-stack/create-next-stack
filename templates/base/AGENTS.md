@@ -84,6 +84,26 @@ the change directly affects.
 
 - Commit messages use Conventional Commits. A commitlint hook rejects others.
 
+## Agent skills
+
+`.claude/skills/` holds skills that load on demand:
+
+- `frontend-design` and `impeccable`: visual direction, critique and polish
+  for new or reworked UI.
+- `shadcn`: adding, composing and styling the components in
+  `src/components/ui/`.
+- `vercel-react-best-practices`: React and Next.js performance rules.
+<!-- @if supabase -->
+- `supabase-postgres-best-practices`: schema, migrations, RLS and query
+  performance.
+<!-- @endif -->
+- `thermonuclear-review`: a strict structural review of a diff or path.
+
+Third-party skills are copied from upstream at a pinned commit, with their
+licenses. Do not edit them; replace a skill folder as a whole to update it.
+The project rules in this file and `docs/agent-rules/` win when a skill
+disagrees with them. `.claude/` is excluded from lint and typecheck.
+
 ## Cursor and MCP policy
 
 - `AGENTS.md` is the portable repository guidance; `.cursor/rules/*.mdc` are

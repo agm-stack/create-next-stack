@@ -55,6 +55,23 @@ Versions for generated projects live in `src/modules/versions.ts`. Change them
 there, then run the `all` and `minimal` e2e presets. Dependabot only updates
 this repository's own tooling, not that table.
 
+## Updating vendored agent skills
+
+Third-party skills in `templates/*/.claude/skills/` are pinned in
+`src/modules/skills.ts`. To update one, set its `ref` to the new commit and
+copy it again:
+
+```bash
+npm run skills:vendor -- impeccable
+```
+
+Without a name, every skill is copied again. Read the diff before committing:
+it ships in every generated project. Check that the license still allows
+redistribution and that no new files run code or download binaries. To add a
+skill, add an entry to `VENDORED_SKILLS`, run the script and add it to the
+README table and the generated `AGENTS.md`. Use `fix(skills): …` so the
+change is released.
+
 ## Adding a module
 
 1. Add the id to `MODULE_IDS` in `src/modules/types.ts`, after every module it

@@ -104,6 +104,26 @@ Generated projects use `@agm-stack/eslint-config-next` rather than an inline
 ESLint config, so lint rules improve through a dependency update instead of
 diverging between projects.
 
+## Vendored agent skills
+
+Generated projects ship third-party agent skills in `.claude/skills/`. They
+are copied into the templates by `scripts/vendor-skills.ts` from the pinned
+commits in `src/modules/skills.ts`, rather than installed while generating,
+so generation stays offline and reproducible and every update is a reviewed
+diff in this repository.
+
+- The generator writes vendored files byte for byte, without directives or
+  placeholders, so upstream text that happens to look like `__KEY__` or
+  `# @if x` is never rewritten.
+- Only Markdown, license files and paths a skill lists in `include` are
+  copied. Executable launchers that download binaries (Impeccable's
+  `scripts/`) are left out; the skill falls back to reading project context
+  directly.
+- `.claude/` is excluded from ESLint, Stylelint and `tsconfig.json`, because
+  skill assets are reference code, not project source.
+- `thermonuclear-review` is this repository's own skill, an ordinary
+  template that may use directives and placeholders.
+
 ## Checks
 
 | Layer | What it proves | Where |

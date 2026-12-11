@@ -33,7 +33,8 @@ const BASE_TSCONFIG = {
     ".next/dev/types/**/*.ts",
     "**/*.mts",
   ],
-  exclude: ["node_modules"],
+  // .claude/ holds vendored agent skills, which are reference code.
+  exclude: ["node_modules", ".claude"],
 };
 
 /** Modules append entries to `include`; other keys are not patched. */

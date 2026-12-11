@@ -12,6 +12,8 @@ const tailwindAtRules = [
 
 export default {
   extends: ["stylelint-config-standard"],
+  // Vendored agent skills are third-party reference code, not project source.
+  ignoreFiles: [".claude/**"],
   rules: {
     "at-rule-no-unknown": [
       true,

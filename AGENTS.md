@@ -47,6 +47,9 @@ npm run e2e -- --preset all
   before it in `MODULE_IDS`.
 - **One version table.** Generated-project dependency versions live only in
   `src/modules/versions.ts`.
+- **Vendored skills are never edited by hand.** Folders listed in
+  `src/modules/skills.ts` are copied verbatim by `scripts/vendor-skills.ts`;
+  change the pinned `ref` and rerun it instead.
 - **Dotfiles npm drops** (`.gitignore`, `.npmrc`) are stored with a leading
   underscore.
 - **The CLI has no runtime dependencies.** Everything is bundled by tsup;
