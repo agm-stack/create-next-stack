@@ -22,6 +22,7 @@ export default {
         "auth",
         "legal",
         "cloudflare",
+        "skills",
         "deps",
         "deps-dev",
         "ci",

@@ -15,6 +15,7 @@ import { findTemplatesRoot, listFiles, planProject, toTargetPath } from "../src/
 import { KNOWN_ATOMS, collectAtoms } from "../src/generator/preprocess.ts";
 import { registry } from "../src/modules/registry.ts";
 import { resolveModules } from "../src/modules/resolve.ts";
+import { VENDORED_SKILLS, isVendoredSkillFile } from "../src/modules/skills.ts";
 import { MODULE_IDS, PACKAGE_MANAGERS, SUPABASE_TARGETS } from "../src/modules/types.ts";
 
 import type { ModuleId, OptionalModuleId, SupabaseTarget } from "../src/modules/types.ts";
@@ -71,7 +72,7 @@ describe("templates", () => {
   });
 
   it("use only known directive atoms and placeholders", () => {
-    for (const { module, path, source } of templates) {
+    for (const { module, path, source } of templates.filter((template) => !isVendoredSkillFile(template.path))) {
       for (const atom of collectAtoms(source)) {
         assert.ok(KNOWN_ATOMS.has(atom), `${module}/${path}: unknown atom ${atom}`);
       }
@@ -126,6 +127,28 @@ describe("templates", () => {
           assert.ok(allowed[feature]?.includes(imported ?? ""), `${module}/${path}: ${feature} must not import ${imported}`);
         }
       }
+    }
+  });
+});
+
+describe("vendored skills", () => {
+  it("each have a SKILL.md in their module's template folder", () => {
+    for (const skill of VENDORED_SKILLS) {
+      assert.ok(
+        existsSync(join(templatesRoot, skill.module, ".claude", "skills", skill.name, "SKILL.md")),
+        `${skill.name}: run npm run skills:vendor`,
+      );
+    }
+  });
+
+  it("are written byte for byte", () => {
+    const files = plan([...OPTIONAL]);
+
+    for (const { module, path } of templates.filter((template) => isVendoredSkillFile(template.path))) {
+      const planned = files.find((file) => file.path === path);
+
+      assert.ok(planned, `${module}/${path} is not written`);
+      assert.ok(readFileSync(join(templatesRoot, module, path)).equals(Buffer.from(planned.content)), `${module}/${path} changed`);
     }
   });
 });

@@ -118,6 +118,17 @@ Every project, with or without modules:
   with Conventional Commits.
 - **Agent instructions**: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules` and
   `docs/agent-rules/`, including the feature-folder conventions.
+- **Agent skills** in `.claude/skills/`, pinned upstream copies with their
+  licenses:
+
+  | Skill | Source | License |
+  | --- | --- | --- |
+  | `frontend-design` | [anthropics/skills](https://github.com/anthropics/skills) | Apache-2.0 |
+  | `impeccable` (instructions and references, without its scripts) | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Apache-2.0 |
+  | `shadcn` | [shadcn-ui/ui](https://github.com/shadcn-ui/ui) | MIT |
+  | `vercel-react-best-practices` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | MIT |
+  | `supabase-postgres-best-practices` (with `supabase`) | [supabase/agent-skills](https://github.com/supabase/agent-skills) | MIT |
+  | `thermonuclear-review`: strict structural code review | this repository | MIT |
 
 ## Modules
 
@@ -199,6 +210,7 @@ src/
 messages/en/           Application copy, one file per namespace
 supabase/              Local config, migrations and email templates
 docs/agent-rules/      Conventions for humans and AI agents
+.claude/skills/        Agent skills (excluded from lint and typecheck)
 ```
 
 Features follow one layout, documented in the generated

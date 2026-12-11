@@ -3,6 +3,7 @@ import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { registry } from "../modules/registry.ts";
+import { isVendoredSkillFile } from "../modules/skills.ts";
 
 import { renderEnvExample } from "./env.ts";
 import { deepMerge, toJson } from "./json-merge.ts";
@@ -105,7 +106,9 @@ export function planProject(options: ProjectOptions, templatesRoot = findTemplat
       const raw = readFileSync(join(moduleRoot, templatePath));
       const existing = files.get(target);
 
-      if (BINARY_EXTENSIONS.has(extension(target))) {
+      // Vendored third-party skills are written byte for byte: their text may
+      // contain directive or placeholder lookalikes that are not ours.
+      if (BINARY_EXTENSIONS.has(extension(target)) || isVendoredSkillFile(templatePath)) {
         files.set(target, { path: target, content: raw, from: id });
 
         continue;

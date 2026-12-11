@@ -20,7 +20,7 @@ const quote = (file) => `"${file}"`;
 
 const config = {
   "*.{cjs,js,mjs,ts,tsx}": (files) =>
-    toBatches(files).map((batch) => `eslint --fix ${batch.map(quote).join(" ")}`),
+    toBatches(files).map((batch) => `eslint --fix --no-warn-ignored ${batch.map(quote).join(" ")}`),
   "**/*.css": (files) =>
     toBatches(files).map((batch) => `stylelint --fix ${batch.map(quote).join(" ")}`),
 };

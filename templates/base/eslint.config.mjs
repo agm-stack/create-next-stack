@@ -4,13 +4,11 @@ import tailwind from "@agm-stack/eslint-config-next/tailwind";
 // @if react-query
 import pluginQuery from "@tanstack/eslint-plugin-query";
 // @endif
-// @if i18n
 import { defineConfig, globalIgnores } from "eslint/config";
-// @else
-import { defineConfig } from "eslint/config";
-// @endif
 
 const config = defineConfig([
+  // Vendored agent skills are third-party reference code, not project source.
+  globalIgnores([".claude/**"]),
   // @if i18n
   globalIgnores(["messages/**/*.d.json.ts"]),
   // @endif
