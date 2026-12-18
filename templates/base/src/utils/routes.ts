@@ -20,6 +20,8 @@ export const routes = {
 /** Path prefixes used for route-group checks (proxy access rules). */
 export const routePrefixes = {
   // @if auth
+  /** API routes: signed-out callers get a 401 instead of a redirect. */
+  api: "/api/",
   authApi: "/api/auth/",
   // @endif
   // @if legal

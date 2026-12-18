@@ -108,7 +108,8 @@ Every project, with or without modules:
   `/dev/theme-playground`.
 - **Forms** with react-hook-form and zod.
 - **API route handler** (`routeHandler`) with zod body validation, body size
-  limits, typed errors and pluggable rate limiting.
+  limits, typed errors, a cross-site request check and pluggable rate
+  limiting.
 - **HTTP client** on axios with retries, a loop guard and error categories.
 - **Copy in `messages/`**, read through `useText` and `getText`, so adding
   i18n later does not change call sites.

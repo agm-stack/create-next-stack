@@ -47,6 +47,25 @@ describe("routeHandler", () => {
     expect(response.status).toBe(413);
   });
 
+  it("blocks cross-site state-changing requests unless the route allows them", async () => {
+    const crossSite = () => new Request("http://localhost/api/test", {
+      body: JSON.stringify({ name: "Ada" }),
+      headers: { "sec-fetch-site": "cross-site" },
+      method: "POST",
+    });
+    const run = vi.fn(async () => Response.json({}));
+
+    const blocked = await routeHandler({ schema }, run)(crossSite());
+
+    expect(blocked.status).toBe(403);
+    expect(await blocked.json()).toMatchObject({ error: "Cross-site request blocked" });
+    expect(run).not.toHaveBeenCalled();
+
+    const allowed = await routeHandler({ allowCrossSite: true, schema }, run)(crossSite());
+
+    expect(allowed.status).toBe(200);
+  });
+
   it("maps ApiError to its status", async () => {
     const handler = routeHandler({}, async () => {
       throw ApiError.unauthorized();
