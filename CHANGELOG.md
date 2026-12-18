@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/agm-stack/create-next-stack/compare/v0.2.0...v0.2.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **templates:** harden auth and API routes, update dependencies and agent skills ([#10](https://github.com/agm-stack/create-next-stack/issues/10)) ([ee1bbbb](https://github.com/agm-stack/create-next-stack/commit/ee1bbbb9ceecbeb788ca14f0ad9b6cf5c5f9b7a7))
+
 ## [0.2.0](https://github.com/agm-stack/create-next-stack/compare/v0.1.1...v0.2.0) (2026-12-11)
 
 
