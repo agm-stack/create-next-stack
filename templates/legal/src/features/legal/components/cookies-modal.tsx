@@ -22,13 +22,15 @@ type Props = {
   onSave: (cookies: UserConsent["cookies"]) => void
 };
 
+// Optional categories start off: consent has to be an explicit opt-in, so a
+// visitor who saves without touching a switch accepts only essential cookies.
 const initializeConsent = () =>
   buildConsent(
     {
-      analytics: true,
-      marketing: true,
+      analytics: false,
+      marketing: false,
       essential: true,
-      functional: true,
+      functional: false,
     },
     false
   );

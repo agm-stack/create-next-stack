@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 // @if auth
+import { HTTP_STATUS_CODES } from "@/lib/http/http-status-codes";
 import { Logger } from "@/lib/logger";
 import { createProxyClient } from "@/lib/supabase/proxy";
 import { routePrefixes, routes } from "@/utils/routes";
@@ -41,7 +42,7 @@ export function proxy(request: NextRequest) {
   }
 
   // @if auth
-  const { getResponse, supabase } = createProxyClient(request);
+  const { getResponse, supabase, withSession } = createProxyClient(request);
 
   // If the auth service is unreachable, fall back to "signed out" instead of
   // failing every request: public pages keep working and protected ones redirect.
@@ -58,18 +59,23 @@ export function proxy(request: NextRequest) {
   if (user && (pathname === routes.home || pathname.startsWith(routes.signIn) || pathname.startsWith(routes.signUp))) {
     const url = nextUrl.clone();
     url.pathname = routes.dashboard;
-    return NextResponse.redirect(url);
+    return withSession(NextResponse.redirect(url));
   }
 
   // Signed-out users on protected routes go to sign-in and come back afterwards.
   if (!user && !isPublicRoute(pathname)) {
+    // API callers need a status they can act on, not the sign-in page's HTML.
+    if (pathname.startsWith(routePrefixes.api)) {
+      return withSession(NextResponse.json({ error: "Authentication required" }, { status: HTTP_STATUS_CODES.UNAUTHORIZED }));
+    }
+
     const url = nextUrl.clone();
     url.pathname = routes.signIn;
     url.search = "";
     const redirectTarget = `${pathname}${nextUrl.search}`;
     url.searchParams.set("redirectTo", redirectTarget);
 
-    return NextResponse.redirect(url);
+    return withSession(NextResponse.redirect(url));
   }
 
   return getResponse();

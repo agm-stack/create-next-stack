@@ -15,6 +15,10 @@ export class ApiError extends Error {
     return new ApiError(HTTP_STATUS_CODES.UNAUTHORIZED, message);
   }
 
+  static forbidden(message = "Forbidden") {
+    return new ApiError(HTTP_STATUS_CODES.FORBIDDEN, message);
+  }
+
   static badRequest(message = "Invalid request", details?: unknown) {
     return new ApiError(HTTP_STATUS_CODES.BAD_REQUEST, message, details);
   }

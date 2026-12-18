@@ -7,7 +7,7 @@ import { Logger } from "@/lib/logger";
 
 import { ApiError } from "./errors";
 import { enforceRateLimit, getClientIp } from "./rate-limit";
-import { getRequestOrigin } from "./request";
+import { getRequestOrigin, isCrossSiteRequest } from "./request";
 import { validate } from "./validate";
 
 import type { RateLimitProfile } from "./rate-limit";
@@ -24,6 +24,13 @@ type HandlerArgs<TData, TContext> = {
 };
 
 type SharedOptions<TContext extends object> = {
+  /**
+   * Accept state-changing requests that a browser sends from another origin.
+   * Off by default, which blocks cross-site request forgery. Turn it on only
+   * for routes meant to be called cross-origin, and never authenticate those
+   * with cookies.
+   */
+  allowCrossSite?: boolean,
   createContext?: (request: Request) => Promise<TContext> | TContext,
   /** Maximum JSON body size in bytes. Defaults to 64 KB. */
   maxBodyBytes?: number,
@@ -57,8 +64,9 @@ function getRouteName(request: Request): string {
 }
 
 /**
- * Wraps a route handler with context creation, rate limiting, body validation
- * and uniform error responses: `{ error, details? }` with the matching status.
+ * Wraps a route handler with a cross-site request check, context creation,
+ * rate limiting, body validation and uniform error responses:
+ * `{ error, details? }` with the matching status.
  */
 export function routeHandler<TSchema extends z.ZodTypeAny, TExtraCtx extends object = object>(
   options: ApiRouteHandlerOptionsWithSchema<TSchema, TExtraCtx>,
@@ -74,6 +82,10 @@ export function routeHandler<TSchema extends z.ZodTypeAny, TExtraCtx extends obj
 ) {
   return async (request: Request): Promise<Response> => {
     try {
+      if (!options.allowCrossSite && isCrossSiteRequest(request)) {
+        throw ApiError.forbidden("Cross-site request blocked");
+      }
+
       const baseUrl = getRequestOrigin(request);
       const extra = options.createContext ? await options.createContext(request) : ({} as TExtraCtx);
       const context = { baseUrl, ...extra };
